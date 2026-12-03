@@ -2,6 +2,7 @@ package niwer.queryon.queries.interaction;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -91,6 +92,12 @@ class SelectionManagerTest {
         assertEquals("Alice", USERS.get(0).name());
         assertEquals("Bob", USERS.get(1).name());
         assertEquals("Carol", USERS.get(2).name());
+
+        final List<TestUser> PROJECTED_USERS = SelectionManager.select(DB, TestUserTable.class, "id").executeList(TestUser.class);
+        assertEquals(3, PROJECTED_USERS.size());
+        assertEquals(1, PROJECTED_USERS.get(0).id());
+        assertNull(PROJECTED_USERS.get(0).name());
+        assertEquals(0, PROJECTED_USERS.get(0).age());
 
         assertTrue(SelectionManager.select(DB, TestUserTable.class, "id").where(Expressions.isEqualTo("id", 1)).executeHasResult());
 

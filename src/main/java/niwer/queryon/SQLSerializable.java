@@ -3,13 +3,17 @@ package niwer.queryon;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Set;
 
 import niwer.queryon.tables.api.IColumnField;
 
@@ -22,11 +26,20 @@ public abstract class SQLSerializable<T> {
 
     public SQLSerializable() {} // Default constructor for objectification
 
+    /**
+     * Populates annotated fields represented in the result set.
+     * Fields omitted from a partial selection are left at their current values, so callers must not treat a partially populated object as complete.
+     */
     public final void objectify(ResultSet resultSet) throws SQLException {
+        final ResultSetMetaData META_DATA = resultSet.getMetaData();
+        final Set<String> COLUMN_LABELS = new HashSet<>();
+        for (int i = 1; i <= META_DATA.getColumnCount(); i++) COLUMN_LABELS.add(META_DATA.getColumnLabel(i).toLowerCase(Locale.ROOT));
+
         for (final Entry<Field, IColumnField> ENTRY : fieldsWithAnnotation().entrySet()) {
             final Field FIELD = ENTRY.getKey();
             final IColumnField ANNOTATION = ENTRY.getValue();
             final String COLUMN_NAME = columnName(FIELD, ANNOTATION);
+            if (!COLUMN_LABELS.contains(COLUMN_NAME.toLowerCase(Locale.ROOT))) continue;
             
             try {
                 if (FIELD.getType() == int.class || FIELD.getType() == Integer.class) FIELD.set(this, resultSet.getInt(COLUMN_NAME));

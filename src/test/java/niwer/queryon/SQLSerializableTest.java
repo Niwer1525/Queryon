@@ -9,6 +9,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
 import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -62,6 +63,7 @@ class SQLSerializableTest {
             (proxy, method, args) -> switch (method.getName()) {
                 case "getDate" -> java.sql.Date.valueOf(EXPECTED_DATE);
                 case "getTimestamp" -> Timestamp.valueOf(EXPECTED_DATE_TIME);
+                case "getMetaData" -> resultSetMetaData("date", "dateTime");
                 default -> null;
             });
 
@@ -95,6 +97,7 @@ class SQLSerializableTest {
                 case "getFloat" -> 2.5f;
                 case "getDate" -> java.sql.Date.valueOf(DATE);
                 case "getTimestamp" -> Timestamp.valueOf(DATE_TIME);
+                case "getMetaData" -> resultSetMetaData("renamed", "enumValue", "booleanValue", "longValue", "doubleValue", "floatValue", "date", "localDate", "localDateTime");
                 default -> null;
             });
 
@@ -112,6 +115,42 @@ class SQLSerializableTest {
         assertEquals(DATE_TIME, ROW.localDateTime);
         assertArrayEquals(new String[] {"renamed", "enumValue", "booleanValue", "longValue", "doubleValue", "floatValue", "date", "localDate", "localDateTime"}, ROW.columnNames());
         assertEquals(9, ROW.valuesFromObject().length);
+    }
+
+    @Test void testObjectifyPartialSelectionLeavesUnselectedFieldsUnchanged() throws Exception {
+        final ResultSet RESULT_SET = (ResultSet) Proxy.newProxyInstance(
+            ResultSet.class.getClassLoader(),
+            new Class<?>[] { ResultSet.class },
+            (proxy, method, args) -> switch (method.getName()) {
+                case "getString" -> "selected";
+                case "getMetaData" -> resultSetMetaData("selected_column");
+                default -> null;
+            });
+
+        final PartialRow ROW = new PartialRow();
+        ROW.objectify(RESULT_SET);
+
+        assertEquals("selected", ROW.selected);
+        assertEquals("unchanged", ROW.unselected);
+    }
+
+    private static class PartialRow extends SQLSerializable<PartialRow> {
+        @IColumnField(name = "selected_column")
+        private String selected;
+
+        @IColumnField
+        private String unselected = "unchanged";
+    }
+
+    private static ResultSetMetaData resultSetMetaData(String... columnLabels) {
+        return (ResultSetMetaData) Proxy.newProxyInstance(
+            ResultSetMetaData.class.getClassLoader(),
+            new Class<?>[] { ResultSetMetaData.class },
+            (proxy, method, args) -> switch (method.getName()) {
+                case "getColumnCount" -> columnLabels.length;
+                case "getColumnLabel" -> columnLabels[(int) args[0] - 1];
+                default -> null;
+            });
     }
 
     private static class SupportedTypesRow extends SQLSerializable<SupportedTypesRow> {
