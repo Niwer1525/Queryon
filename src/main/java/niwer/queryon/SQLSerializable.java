@@ -35,7 +35,7 @@ public abstract class SQLSerializable<T> {
                 else if (FIELD.getType() == long.class || FIELD.getType() == Long.class) FIELD.set(this, resultSet.getLong(COLUMN_NAME));
                 else if (FIELD.getType() == double.class || FIELD.getType() == Double.class) FIELD.set(this, resultSet.getDouble(COLUMN_NAME));
                 else if (FIELD.getType() == float.class || FIELD.getType() == Float.class) FIELD.set(this, resultSet.getFloat(COLUMN_NAME));
-                else if (FIELD.getType() == Date.class) FIELD.set(this, resultSet.getDate(COLUMN_NAME));
+                else if (FIELD.getType() == Date.class) FIELD.set(this, resultSet.getTimestamp(COLUMN_NAME));
                 else if (FIELD.getType() == LocalDate.class) FIELD.set(this, localDateFrom(resultSet, COLUMN_NAME));
                 else if (FIELD.getType() == LocalDateTime.class) FIELD.set(this, localDateTimeFrom(resultSet, COLUMN_NAME));
                 else if (FIELD.getType().isEnum()) FIELD.set(this, enumFromString(FIELD.getType(), resultSet.getString(COLUMN_NAME)));

@@ -27,6 +27,8 @@ import niwer.queryon.SQLSerializable;
  */
 public class QueryManager {
 
+    private QueryManager() {}
+
     private static Object executeQuery(DataBase db, QueryCallback callback, String sql, boolean shouldReturnResult, Object... params) throws QueryonException {
         if (db == null) throw new IllegalArgumentException("Database cannot be null.");
         if (sql == null || sql.isEmpty()) throw new IllegalArgumentException("SQL command cannot be null or empty.");

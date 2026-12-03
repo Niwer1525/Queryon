@@ -107,11 +107,10 @@ class SQLSerializableTest {
         assertEquals(123L, ROW.longValue);
         assertEquals(3.5, ROW.doubleValue);
         assertEquals(2.5f, ROW.floatValue);
-        assertEquals(java.sql.Date.valueOf(DATE), ROW.date);
+        assertEquals(Timestamp.valueOf(DATE_TIME).getTime(), ROW.date.getTime());
         assertEquals(DATE, ROW.localDate);
         assertEquals(DATE_TIME, ROW.localDateTime);
-        assertArrayEquals(new String[] {"renamed", "enumValue", "booleanValue", "longValue", "doubleValue", "floatValue", "date", "localDate", "localDateTime"},
-            ROW.columnNames());
+        assertArrayEquals(new String[] {"renamed", "enumValue", "booleanValue", "longValue", "doubleValue", "floatValue", "date", "localDate", "localDateTime"}, ROW.columnNames());
         assertEquals(9, ROW.valuesFromObject().length);
     }
 
