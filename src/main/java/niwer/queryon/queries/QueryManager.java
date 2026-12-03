@@ -190,7 +190,7 @@ public class QueryManager {
      * @param db The database to perform the query on
      * @param sql The SQL query to perform, with '?' placeholders for parameters
      * @param params The parameters to set in the prepared statement, in the order of the placeholders
-     * @return A list of maps of column names to values representing the result of the query, or null if the query doesn't return anything or if an error occurs
+     * @return A list of maps of column names to values representing the result of the query, or an empty list if no rows match
      * @throws QueryonException if an error occurs while executing the query or processing the result
      */
     public static List<Map<String, Object>> queryMap(DataBase db, String sql, Object... params) throws QueryonException {
@@ -205,13 +205,13 @@ public class QueryManager {
                 while (result.next()) {
                     final Map<String, Object> ROW_MAP = new java.util.HashMap<>();
                     for (int i = 1; i <= COLUMN_COUNT; i++) {
-                        ROW_MAP.put(META_DATA.getColumnName(i), result.getObject(i));
+                        ROW_MAP.put(META_DATA.getColumnLabel(i), result.getObject(i));
                     }
                     RESULTS.add(ROW_MAP);
                 }
                 result.close(); // Close the result set after processing
 
-                if (RESULTS.isEmpty()) return null; // If no results were found, return null
+                if (RESULTS.isEmpty()) return List.of(); // If no rows matched, return an empty list
                 return RESULTS; // Return the list of maps
             } catch (Exception e) {
                 throw new QueryonException("Error while processing query result into map.", e);
@@ -302,7 +302,7 @@ public class QueryManager {
                 
                 /* Determine if this is a SELECT COUNT(...) query */
                 if (COLUMN_COUNT == 1) {
-                    final String FIRST_COLUMN_NAME = META_DATA.getColumnName(1).toLowerCase();
+                    final String FIRST_COLUMN_NAME = META_DATA.getColumnLabel(1).toLowerCase();
                     if (FIRST_COLUMN_NAME.contains("count") || FIRST_COLUMN_NAME.contains("total"))
                         return result.next() ? result.getInt(1) : 0;
                 }

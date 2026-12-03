@@ -214,6 +214,11 @@ class QueryManagerTest {
         final DataBase DB = QueryonEngineTest.setupUsersDB(tempDir);
         addUsers(DB);
 
+        final List<Map<String, Object>> EMPTY_RESULT = QueryManager.queryMap(DB, """
+            SELECT * FROM user_table WHERE name = ?
+        """, "NonExistingName");
+        assertEquals(List.of(), EMPTY_RESULT);
+
         final List<Map<String, Object>>  RESULT = QueryManager.queryMap(DB, """
             SELECT * FROM user_table WHERE name = ?
         """, "Alice");
